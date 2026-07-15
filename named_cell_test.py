@@ -1,8 +1,10 @@
 import openpyxl
+named_ranges_base = ["tag", "base_unit", "rail", "rev", "by", "chkd", "app", "date", "rev_title", "project_no", "doc_title", "doc_no", "rio_panel_tag"]
 named_ranges = ["pbs_tag_1",
                 "pbs_tag_2",
                 "pbs_tag_3",
                 "pbs_rio_panel_tag"
+
                ]
 data = {"pbs_tag_1" : "FIT_1",
         "pbs_tag_2" : "FIT_2",
