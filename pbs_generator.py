@@ -1,53 +1,34 @@
+import configparser
 import openpyxl
+import pathlib
 import pprint
 
-#try:
-#    file_to_rem = pathlib.Path("target.xlsx")
-#    file_to_rem.unlink()
-#except FileNotFoundError:
-#    pass
+#Read the config file
+config = configparser.ConfigParser()
+config_file = "config_pbs.ini"
+config.optionxform = lambda option: option #Preserve capitals in keys
+config.read(config_file)
 
-template_file = "templates.xlsx"
-template_sheet_names = {"apl" : "apl", "et200":"et200"} #"template name in JSCDB" : "sheet name"
-signal_type_to_template = {"APL-AI" : "apl", "RIO-AO" : "et200", "RIO-AI" : "et200", "RIO-DO" : "et200", "RIO-DI" : "et200"}
-jcsdb_file = "PANEL BUILD SHEET.xlsx"
-target_file = "new_panel.xlsx"
-template_name = "card_type_1"
+#Get the config values
+jcsdb_file = config.get("Input Data", "jcsdb_file", fallback="PANEL BUILD SHEET.xlsx")
+target_file = config.get("Input Data", "target_file", fallback="new_panel.xlsx")
+template_file = config.get("Input Data", "template_file", fallback="templates.xlsx")
+#if not config.has_option("Input data", "pid_data_directory"):
+#            self.log.warning('Missing "Input data" section "pid_data_directory" field in config. Falling back to tab "%s"', self.pid_data_directory)
+template_sheet_names = dict(config["template sheet names"])
+signal_type_to_template = dict(config["signal type to template"])
+jcsdb_fields = dict(config["jcsdb fields"])
+
 #["tag", "card_no", "card_type", "channel", "base_unit", "rail"]
-named_ranges_base = ["tag",
-                     "base_unit",
-                     "signal_type",
-                     "rio_panel_tag",
-                     "slot_no",
-                     "rail", 
-                     "rev",
-                     "by",
-                     "chkd",
-                     "app",
-                     "date",
-                     "rev_title",
-                     "project_no",
-                     "doc_title",
-                     "doc_no",
-                     "panel_tag"]
+named_ranges_base = config.get('named ranges', 'bases').split(',')
 
-jcsdb_fields = {"tag":"IO Tag Name",
-                "base_unit":"Base Unit",
-                "slot_no":"Card Slot",
-                "channel_no":"Channel",
-                "signal_type":"Signal Type",
-                "tag_status":"Tag Status", # Ignored
-                "pid":"Pid", # Ignored
-                "panel_tag":"Panel",
-                "panel_type":"Panel Type",
-                "process_area":"Process Area" # Ignored
-}
+#Prepare reversed dictionary of JCSDB fields
 jcsdb_fields_reversed = {v: k for k, v in jcsdb_fields.items()}
 
+#Read data from the JCSDB export
 jcsdb_workbook = openpyxl.load_workbook(jcsdb_file)
 jcsdb_worksheet = jcsdb_workbook.active
 
-#Read data from the JCSDB export
 header_row = None
 panel_data = {}
 for r in jcsdb_worksheet.values:
@@ -81,8 +62,7 @@ for r in jcsdb_worksheet.values:
 
         panel_data[panel_tag][slot_no].update({channel_no : channel_data})
 
-
-#Load workbook and templates
+#Load workbook with templates
 panel_workbook = openpyxl.load_workbook(template_file)
 #Load templates
 template_sheets = []
@@ -117,8 +97,16 @@ for panel in panel_data:
                 except KeyError:
                     pass
 
-#Remove the templates befora saving the output file
+#Remove the templates before saving the output file
 for template in template_sheets:
     panel_workbook.remove(template)
 
+#Remove the old output file, if exists
+try:
+    file_to_rem = pathlib.Path(target_file)
+    file_to_rem.unlink()
+except FileNotFoundError:
+    pass
+
+#Save the new output file
 panel_workbook.save(target_file)
