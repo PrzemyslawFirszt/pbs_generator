@@ -13,18 +13,12 @@ config.read(config_file)
 jcsdb_file = config.get("Input Data", "jcsdb_file", fallback="PANEL BUILD SHEET.xlsx")
 target_file = config.get("Input Data", "target_file", fallback="new_panel.xlsx")
 template_file = config.get("Input Data", "template_file", fallback="templates.xlsx")
-#if not config.has_option("Input data", "pid_data_directory"):
-#            self.log.warning('Missing "Input data" section "pid_data_directory" field in config. Falling back to tab "%s"', self.pid_data_directory)
 template_sheet_names = dict(config["template sheet names"])
 signal_type_to_template = dict(config["signal type to template"])
 jcsdb_fields = dict(config["jcsdb fields"])
 
-#["tag", "card_no", "card_type", "channel", "base_unit", "rail"]
 named_ranges_base_raw = config.get('named ranges', 'bases').split(',')
 #Trim spaces that come from the list separeded by commas in config
-#named_ranges_base = []
-#for entry in named_ranges_base_raw:
-#    named_ranges_base.append(entry.replace(' ',''))
 named_ranges_base = [entry.strip() for entry in named_ranges_base_raw]
 
 #Prepare reversed dictionary of JCSDB fields
@@ -52,7 +46,6 @@ for r in jcsdb_worksheet.values:
     else:
         col = 1
         channel_data = {}
-
         #Read channel data
         for c in r:
             #channel_data.update({header_row[col] : c})
