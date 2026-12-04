@@ -1,0 +1,8 @@
+For APL we have panels with 1 x switch or we have panels with 2 x switches
+ 
+For APL with 1 switch the terminals are X11
+ 
+For APL with 2 switches then we have X11 and X12
+ 
+X12 will be used when we have a typical RIO-48I-NON and RIO-48I-ATEX, so essentially when we are using a RIO-48I X12 is an additional terminal block required
+ 
